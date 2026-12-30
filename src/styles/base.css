@@ -1,0 +1,67 @@
+:root {
+  scrollbar-gutter: stable;
+  font: 14px/1.5 'Inter Variable', system-ui, sans-serif;
+  color: #172238;
+  background: #f4f6fa;
+  --ink: #172238;
+  --muted: #54637a;
+  --line: #dce3ee;
+  --surface: #fff;
+  --surface-subtle: #f7f9fd;
+  --accent: #493bd1;
+  --accent-hover: #382bab;
+  --accent-soft: #efedff;
+  --radius: 12px;
+  --shadow: 0 1px 2px #1823430a, 0 6px 20px #18234306;
+  --gutter: max(clamp(16px, 4vw, 44px), (100% - 1160px) / 2);
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
+body { min-width: 0; }
+body:has(dialog[open]) { overflow: hidden; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -.025em; }
+h1 { font-size: clamp(28px, 4vw, 38px); font-weight: 720; letter-spacing: -.045em; }
+h2 { font-size: 20px; }
+b, strong, th { font-weight: 650; }
+a { color: inherit; text-decoration: none; }
+button, select, summary { cursor: pointer; font: inherit; color: inherit; }
+button { padding: 0; background: none; border: 0; }
+button:disabled { cursor: default; opacity: .58; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.subtitle { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.muted, .panel-hint { color: var(--muted); }
+.panel-hint { font-size: 13px; }
+
+.brand { display: block; width: 99px; height: 33px; flex: none; overflow: hidden; }
+.brand img { display: block; width: 138%; height: auto; margin: -7% 0 0 -19%; }
+
+.primary, .button-secondary, button[type='submit'] {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 620;
+  line-height: 1.35;
+  text-align: center;
+}
+.primary, button[type='submit'] {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 1px 2px #22204c22;
+}
+:is(.primary, button[type='submit']):hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.button-secondary { color: var(--ink); background: var(--surface); border-color: var(--line); }
+.button-secondary:hover:not(:disabled) { background: var(--surface-subtle); border-color: #aeb9cf; }
+.primary > span[aria-hidden] { font-size: 19px; line-height: 1; }
+.link-button { border-radius: 3px; color: var(--accent); font-weight: 650; }
+.link-button:hover { text-decoration: underline; }

@@ -6,13 +6,13 @@ import type { User } from '../../lib/user'
 export type Permissions = {
   can_create_projects: boolean
   can_update_projects: boolean
-  can_invite_project_admins: boolean
+  can_manage_members: boolean
 }
 
 export const emptyPermissions: Permissions = {
   can_create_projects: false,
   can_update_projects: false,
-  can_invite_project_admins: false,
+  can_manage_members: false,
 }
 
 export async function getPermissions(): Promise<Permissions> {
@@ -33,4 +33,15 @@ export async function getCurrentUser(): Promise<User | null> {
 
 export async function logout(): Promise<void> {
   await postJson<{ status: string }>('/api/session/logout', {})
+}
+
+export function resetPassword(email: string, code: string, newPassword: string): Promise<void> {
+  return postJson<void>('/api/password/reset', { email, code, new_password: newPassword })
+}
+
+export function updatePassword(currentPassword: string, newPassword: string): Promise<void> {
+  return postJson<void>('/api/me/password', {
+    current_password: currentPassword,
+    new_password: newPassword,
+  })
 }

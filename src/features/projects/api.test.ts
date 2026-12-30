@@ -4,7 +4,7 @@ import {
   getProject,
   getProjectMembers,
   getProjects,
-  inviteProject,
+  assignProjectMember,
   updateProject,
 } from './api'
 
@@ -98,15 +98,15 @@ describe('project api', () => {
   })
 
   it('returns the project list', async () => {
-    stubFetch(() => response(200, [projectA, projectB]))
+    stubFetch(() => response(200, { items: [projectA, projectB], total: 2, limit: 20, offset: 0, has_more: false }))
 
-    await expect(getProjects()).resolves.toEqual([projectA, projectB])
+    await expect(getProjects()).resolves.toEqual({ items: [projectA, projectB], total: 2, limit: 20, offset: 0, has_more: false })
   })
 
   it('returns the members of a project', async () => {
-    stubFetch(() => response(200, { project_id: projectA.id, members: [memberGrace, memberOther] }))
+    stubFetch(() => response(200, { items: [memberGrace, memberOther], total: 2, limit: 20, offset: 0, has_more: false }))
 
-    await expect(getProjectMembers(projectA.id)).resolves.toEqual([memberGrace, memberOther])
+    await expect(getProjectMembers(projectA.id)).resolves.toEqual({ items: [memberGrace, memberOther], total: 2, limit: 20, offset: 0, has_more: false })
   })
 
   it('fetches a single project by id', async () => {
@@ -160,29 +160,19 @@ describe('project api', () => {
     expect(JSON.parse(requests[0].init?.body as string)).toEqual(input)
   })
 
-  it('invites a member through POST /api/projects/{projectID}/invitations', async () => {
+  it('assigns an invited account through POST /api/projects/{projectID}/members', async () => {
     const input = {
       email: 'new@example.com',
-      role: 'member',
+      role: 'member' as const,
       permissions: { view: true, update: true, add: false, delete: false },
     }
-    const invitation = {
-      id: '77777777-7777-4777-8777-777777777777',
-      project_id: projectB.id,
-      email: input.email,
-      role: input.role,
-      permissions: input.permissions,
-      code: 'code',
-      link: 'http://localhost:5173/join?code=code',
-      expires_at: '2026-12-30T00:00:00Z',
-      created_at: '2026-12-26T00:00:00Z',
-    }
+    const assignment = { ...input, status: "invited", id: "membership-id", user_id: null }
     stubFetch((url) => {
-      expect(url).toBe(`/api/projects/${projectB.id}/invitations`)
-      return response(201, invitation)
+      expect(url).toBe(`/api/projects/${projectB.id}/members`)
+      return response(201, assignment)
     })
 
-    await expect(inviteProject(projectB.id, input)).resolves.toEqual(invitation)
+    await expect(assignProjectMember(projectB.id, input)).resolves.toEqual(assignment)
     expect(requests[0].init?.method).toBe('POST')
     expect(JSON.parse(requests[0].init?.body as string)).toEqual(input)
   })

@@ -1,6 +1,7 @@
-import { Brand } from '../components/Brand'
-import { useState, type FormEvent } from 'react'
+import { AuthLayout } from '../components/AuthLayout'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Field } from '../components/Field'
+import { lookupWorkspaceInvitation } from '../features/invitations/api'
 import { getRegisterErrors } from '../features/register/schema'
 import { register } from '../features/register/api'
 import { ApiError } from '../lib/http'
@@ -9,25 +10,48 @@ import { clearFieldError } from '../lib/zodErrors'
 type Status = 'idle' | 'loading' | 'error'
 
 type JoinPageProps = {
+  invitationCode: string | null
   onGoToLogin: () => void
   onSignedUp: () => void
 }
 
-function initialCode(): string {
-  return new URLSearchParams(window.location.search).get('code') ?? ''
-}
-
-export function JoinPage({ onGoToLogin, onSignedUp }: JoinPageProps) {
-  const [code, setCode] = useState(initialCode)
+export function JoinPage({ invitationCode, onGoToLogin, onSignedUp }: JoinPageProps) {
+  const [manualCode, setCode] = useState('')
+  const [invitedEmail, setInvitedEmail] = useState('')
+  const [invitationError, setInvitationError] = useState('')
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const [manualEmail, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState<Status>('idle')
   const [errorMessage, setErrorMessage] = useState('')
 
+  const fromInvitation = invitationCode !== null
+  const code = invitationCode ?? manualCode
+  const email = fromInvitation ? invitedEmail : manualEmail
+  const checkingInvitation = fromInvitation && !invitedEmail && !invitationError
+
+  useEffect(() => {
+    if (invitationCode === null) return
+    let active = true
+    lookupWorkspaceInvitation(invitationCode).then(
+      (invitation) => {
+        if (active) setInvitedEmail(invitation.email)
+      },
+      (error) => {
+        if (active) {
+          setInvitationError(error instanceof ApiError ? error.message : 'Cannot check the invitation. Try again later.')
+        }
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [invitationCode])
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (status === 'loading' || (fromInvitation && !invitedEmail)) return
 
     const errors = getRegisterErrors({ name, email, password, code })
     setFieldErrors(errors)
@@ -56,10 +80,13 @@ export function JoinPage({ onGoToLogin, onSignedUp }: JoinPageProps) {
   }
 
   return (
-    <main className="auth-card">
-      <Brand />
+    <AuthLayout>
       <h1>Create your account</h1>
-      <p className="subtitle">Enter your invitation code and details to join.</p>
+      <p className="subtitle">
+        {fromInvitation ? 'Enter your name and choose a password to join.' : 'Enter your invitation code and details to join.'}
+      </p>
+      {checkingInvitation && <p className="muted" role="status">Checking invitation…</p>}
+      {invitationError && <p className="form-error" role="alert">{invitationError}</p>}
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <Field
           label="Invitation code"
@@ -67,7 +94,7 @@ export function JoinPage({ onGoToLogin, onSignedUp }: JoinPageProps) {
           value={code}
           error={fieldErrors.code}
           disabled={status === 'loading'}
-          onChange={(value) => {
+          onChange={fromInvitation ? undefined : (value) => {
             setCode(value)
             setFieldErrors((prev) => clearFieldError(prev, 'code'))
           }}
@@ -90,7 +117,7 @@ export function JoinPage({ onGoToLogin, onSignedUp }: JoinPageProps) {
           value={email}
           error={fieldErrors.email}
           disabled={status === 'loading'}
-          onChange={(value) => {
+          onChange={fromInvitation ? undefined : (value) => {
             setEmail(value)
             setFieldErrors((prev) => clearFieldError(prev, 'email'))
           }}
@@ -115,7 +142,7 @@ export function JoinPage({ onGoToLogin, onSignedUp }: JoinPageProps) {
           </p>
         )}
 
-        <button type="submit" disabled={status === 'loading'}>
+        <button type="submit" disabled={status === 'loading' || (fromInvitation && !invitedEmail)}>
           {status === 'loading' ? 'Creating account...' : 'Create account'}
         </button>
       </form>
@@ -126,6 +153,6 @@ export function JoinPage({ onGoToLogin, onSignedUp }: JoinPageProps) {
           Sign in
         </button>
       </p>
-    </main>
+    </AuthLayout>
   )
 }

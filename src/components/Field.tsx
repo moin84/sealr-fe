@@ -9,7 +9,7 @@ type FieldProps = {
   disabled?: boolean
   revealable?: boolean
   maxLength?: number
-  onChange: (value: string) => void
+  onChange?: (value: string) => void
 }
 
 function EyeIcon() {
@@ -71,18 +71,20 @@ export function Field({
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      {revealable ? (
-        <div className="field-control">
-          <input
-            id={id}
-            type={inputType}
-            value={value}
-            autoComplete={autoComplete}
-            disabled={disabled}
-            maxLength={maxLength}
-            aria-invalid={Boolean(error)}
-            onChange={(event) => onChange(event.target.value)}
-          />
+      <div className={revealable ? 'field-control' : undefined}>
+        <input
+          id={id}
+          type={inputType}
+          value={value}
+          autoComplete={autoComplete}
+          disabled={disabled}
+          readOnly={!onChange}
+          maxLength={maxLength}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          onChange={(event) => onChange?.(event.target.value)}
+        />
+        {revealable && (
           <button
             type="button"
             className="field-toggle"
@@ -90,24 +92,12 @@ export function Field({
             disabled={disabled}
             aria-label={visible ? 'Hide password' : 'Show password'}
             aria-pressed={visible}
-            title={visible ? 'Hide password' : 'Show password'}
           >
             {visible ? <EyeOffIcon /> : <EyeIcon />}
           </button>
-        </div>
-      ) : (
-        <input
-          id={id}
-          type={type}
-          value={value}
-          autoComplete={autoComplete}
-          disabled={disabled}
-          maxLength={maxLength}
-          aria-invalid={Boolean(error)}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
-      {error && <p className="field-error">{error}</p>}
+        )}
+      </div>
+      {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
     </div>
   )
 }

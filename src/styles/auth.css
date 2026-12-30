@@ -1,0 +1,75 @@
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 46fr) minmax(0, 54fr);
+  min-height: 100svh;
+  background: var(--surface);
+}
+
+.auth-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 56% 45%, #4536a6, transparent 62%),
+    linear-gradient(155deg, #18162e 12%, #252150 62%, #30237b);
+}
+
+.auth-visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(#c6c0ff16 1px, transparent 1px), linear-gradient(90deg, #c6c0ff16 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(ellipse at center, #000 18%, transparent 78%);
+}
+
+.auth-art {
+  display: grid;
+  place-items: center;
+  width: min(65%, 330px);
+  aspect-ratio: 1;
+  transform: rotate(-24deg) skew(9deg);
+}
+
+.auth-art i {
+  grid-area: 1 / 1;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid #c9bfff80;
+  border-radius: 24%;
+  background: linear-gradient(145deg, #ab9aff49, #4f3cc70d);
+  box-shadow: inset 0 1px 0 #e2d7ff48, 0 20px 45px #120c3c40;
+}
+.auth-art i:nth-child(1) { transform: translate(-27%, 22%) scale(.89); }
+.auth-art i:nth-child(2) { transform: translate(-16%, 13%) scale(.92); }
+.auth-art i:nth-child(3) { transform: translate(-5%, 4%) scale(.95); }
+.auth-art i:nth-child(4) { transform: translate(6%, -5%) scale(.98); }
+.auth-art i:nth-child(5) {
+  transform: translate(17%, -14%);
+  background: linear-gradient(145deg, #9d87fd8a, #4f3cc732);
+}
+
+.auth-content { display: grid; align-items: center; justify-items: center; padding: 48px clamp(24px, 6vw, 72px); }
+.auth-card { width: min(100%, 380px); min-width: 0; }
+.auth-card .brand { margin-bottom: 42px; }
+.auth-card .subtitle { line-height: 1.55; }
+.auth-form { margin-top: 26px; gap: 16px; }
+.auth-form input, .auth-form button[type='submit'] { min-height: 46px; }
+.auth-form button[type='submit'] { margin-top: 4px; }
+.auth-recovery { justify-self: center; }
+.auth-card > :is(.form-error, .muted) { margin-top: 14px; }
+.switch {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .auth-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: 84px 1fr; }
+  .auth-art { width: 110px; transform: translate(34vw, 4%) rotate(-24deg) skew(9deg); }
+  .auth-content { align-items: start; padding: 34px 24px 44px; }
+  .auth-card .brand { margin-bottom: 27px; }
+}

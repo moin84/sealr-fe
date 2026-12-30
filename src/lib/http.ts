@@ -29,6 +29,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(message, response.status)
   }
 
+  if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }
 
@@ -47,20 +48,33 @@ export function getJson<T>(path: string): Promise<T> {
   return read
 }
 
-export function postJson<T>(path: string, body: unknown): Promise<T> {
+export function getPrivateJson<T>(path: string, signal: AbortSignal): Promise<T> {
+  return request<T>(path, { cache: 'no-store', signal })
+}
+
+function writeJson<T>(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
   pendingReads.clear()
   return request<T>(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    method,
+    ...(body === undefined ? {} : {
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
   }).finally(() => pendingReads.clear())
 }
 
+export function postJson<T>(path: string, body: unknown): Promise<T> {
+  return writeJson<T>('POST', path, body)
+}
+
 export function patchJson<T>(path: string, body: unknown): Promise<T> {
-  pendingReads.clear()
-  return request<T>(path, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }).finally(() => pendingReads.clear())
+  return writeJson<T>('PATCH', path, body)
+}
+
+export function putJson<T>(path: string, body: unknown): Promise<T> {
+  return writeJson<T>('PUT', path, body)
+}
+
+export function deleteResource(path: string): Promise<void> {
+  return writeJson<void>('DELETE', path)
 }

@@ -1,4 +1,22 @@
 import { getJson, patchJson, postJson } from '../../lib/http'
+import type { Paginated } from '../pagination/useServerPage'
+
+export type ProjectListParams = {
+  limit?: number
+  offset?: number
+  q?: string
+  status?: string
+  sort?: string
+}
+
+export type ProjectMemberListParams = {
+  limit?: number
+  offset?: number
+  q?: string
+  role?: string
+  status?: string
+  sort?: string
+}
 
 export type Project = {
   id: string
@@ -31,11 +49,6 @@ export type ProjectMember = {
   updated_at: string
 }
 
-type ProjectMembersResponse = {
-  project_id: string
-  members: ProjectMember[]
-}
-
 export type ProjectDraft = {
   id: string
   name: string
@@ -46,26 +59,23 @@ export type ProjectDraft = {
   updated_at: string
 }
 
-export type InviteProjectInput = {
+export type ProjectRole = 'member' | 'project_admin'
+
+export type AssignProjectMemberInput = {
   email: string
-  role: string
+  role: ProjectRole
   permissions: ProjectPermissions
 }
 
-export type ProjectInvitation = {
-  id: string
-  project_id: string
-  email: string
-  role: string
-  permissions: ProjectPermissions
-  code: string
-  link: string
-  expires_at: string
-  created_at: string
-}
-
-export async function getProjects(): Promise<Project[]> {
-  return getJson<Project[]>('/api/projects')
+export async function getProjects(params: ProjectListParams = {}): Promise<Paginated<Project>> {
+  const search = new URLSearchParams()
+  if (params.limit !== undefined) search.set('limit', String(params.limit))
+  if (params.offset !== undefined) search.set('offset', String(params.offset))
+  if (params.q) search.set('q', params.q)
+  if (params.status) search.set('status', params.status)
+  if (params.sort) search.set('sort', params.sort)
+  const query = search.toString()
+  return getJson<Paginated<Project>>(`/api/projects${query ? `?${query}` : ''}`)
 }
 
 export const projectStatuses = ['active', 'draft', 'archived', 'inactive'] as const
@@ -83,18 +93,25 @@ export async function updateProject(
   return patchJson<ProjectDraft>(`/api/projects/${projectId}`, input)
 }
 
-export async function inviteProject(
+export function assignProjectMember(
   projectId: string,
-  input: InviteProjectInput,
-): Promise<ProjectInvitation> {
-  return postJson<ProjectInvitation>(`/api/projects/${projectId}/invitations`, input)
+  input: AssignProjectMemberInput,
+): Promise<ProjectMember> {
+  return postJson<ProjectMember>(`/api/projects/${projectId}/members`, input)
 }
 
 export async function getProject(projectId: string): Promise<Project> {
   return getJson<Project>(`/api/projects/${projectId}`)
 }
 
-export async function getProjectMembers(projectId: string): Promise<ProjectMember[]> {
-  const data = await getJson<ProjectMembersResponse>(`/api/projects/${projectId}/members`)
-  return data.members
+export async function getProjectMembers(projectId: string, params: ProjectMemberListParams = {}): Promise<Paginated<ProjectMember>> {
+  const search = new URLSearchParams()
+  if (params.limit !== undefined) search.set('limit', String(params.limit))
+  if (params.offset !== undefined) search.set('offset', String(params.offset))
+  if (params.q) search.set('q', params.q)
+  if (params.role) search.set('role', params.role)
+  if (params.status) search.set('status', params.status)
+  if (params.sort) search.set('sort', params.sort)
+  const query = search.toString()
+  return getJson<Paginated<ProjectMember>>(`/api/projects/${projectId}/members${query ? `?${query}` : ''}`)
 }

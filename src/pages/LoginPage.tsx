@@ -1,4 +1,4 @@
-import { Brand } from '../components/Brand'
+import { AuthLayout } from '../components/AuthLayout'
 import { useState, type FormEvent } from 'react'
 import { Field } from '../components/Field'
 import { getLoginErrors } from '../features/login/schema'
@@ -11,10 +11,11 @@ type Status = 'idle' | 'loading' | 'error'
 
 type LoginPageProps = {
   onGoToSignup: () => void
+  onForgotPassword: () => void
   onLogin: (user: User) => void
 }
 
-export function LoginPage({ onGoToSignup, onLogin }: LoginPageProps) {
+export function LoginPage({ onGoToSignup, onForgotPassword, onLogin }: LoginPageProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -46,10 +47,9 @@ export function LoginPage({ onGoToSignup, onLogin }: LoginPageProps) {
   }
 
   return (
-    <main className="auth-card">
-      <Brand />
+    <AuthLayout>
       <h1>Sign in</h1>
-      <p className="subtitle">Welcome back. Enter your details to continue.</p>
+      <p className="subtitle">Sign in to your Sealr workspace.</p>
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <Field
           label="Email"
@@ -86,14 +86,14 @@ export function LoginPage({ onGoToSignup, onLogin }: LoginPageProps) {
         <button type="submit" disabled={status === 'loading'}>
           {status === 'loading' ? 'Signing in...' : 'Sign in'}
         </button>
+        <button type="button" className="link-button auth-recovery" onClick={onForgotPassword}>Forgot password?</button>
       </form>
-
       <p className="switch">
         Have an invitation?{' '}
         <button type="button" className="link-button" onClick={onGoToSignup}>
           Join Sealr
         </button>
       </p>
-    </main>
+    </AuthLayout>
   )
 }

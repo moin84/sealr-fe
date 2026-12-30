@@ -5,6 +5,7 @@ type FormDialogProps = {
   title: string
   busy: boolean
   submitLabel?: string
+  submitDisabled?: boolean
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   onClose?: (dialog: HTMLDialogElement) => void
   onChange?: () => void
@@ -12,7 +13,7 @@ type FormDialogProps = {
 }
 
 export function FormDialog({
-  dialog, title, busy, submitLabel, onSubmit, onClose, onChange, children,
+  dialog, title, busy, submitLabel, submitDisabled, onSubmit, onClose, onChange, children,
 }: FormDialogProps) {
   const titleId = useId()
   const close = () => dialog.current?.close()
@@ -39,7 +40,7 @@ export function FormDialog({
           <button type="button" className="button-secondary" disabled={busy} onClick={close}>
             {submitLabel ? 'Cancel' : 'Done'}
           </button>
-          {submitLabel && <button type="submit" disabled={busy}>{submitLabel}</button>}
+          {submitLabel && <button type="submit" disabled={busy || submitDisabled}>{submitLabel}</button>}
         </div>
       </form>
     </dialog>

@@ -1,20 +1,25 @@
 import { Docs } from './Docs'
 import { Brand } from './Brand'
+import { WorkspaceNavigation } from './WorkspaceNavigation'
+import { workspacePaths, type WorkspaceView } from '../lib/workspace'
 import { Menu } from './Menu'
+import { WorkspaceLink } from './WorkspaceLink'
+import { UpdatePasswordDialog } from './UpdatePasswordDialog'
 import { initials } from '../lib/initials'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import { ApiError } from '../lib/http'
 import type { User } from '../lib/user'
 
 type HeaderProps = {
   user: User
   onLogout: () => Promise<void>
-  title: string
-  subtitle?: string
-  children?: ReactNode
+  workspace: WorkspaceView
+  showMembers: boolean
+  navigate: (path: string) => void
 }
 
-export function Header({ user, onLogout, title, subtitle, children }: HeaderProps) {
+export function Header({ user, onLogout, workspace, showMembers, navigate }: HeaderProps) {
+  const passwordDialog = useRef<HTMLDialogElement>(null)
   const [signingOut, setSigningOut] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -32,30 +37,26 @@ export function Header({ user, onLogout, title, subtitle, children }: HeaderProp
   }
 
   return (
-    <header>
+    <header className="workspace-header">
       <div className="topbar">
-        <a href="/projects"><Brand /></a>
+        <WorkspaceLink className="topbar-brand" href={workspacePaths.projects} navigate={navigate}><Brand /></WorkspaceLink>
+        <WorkspaceNavigation current={workspace} showMembers={showMembers} navigate={navigate} />
         <Docs />
         <Menu label={`Account for ${user.name}`} trigger={<>
           <span className="avatar">{initials(user.name)}</span>
-          <span className="user-name">{user.name}</span>
-          <span className="chevron" />
         </>}>
           <strong>{user.name}</strong>
           <span>{user.email}</span>
-          <button onClick={handleLogout} disabled={signingOut}>
+          <button type="button" onClick={() => passwordDialog.current?.showModal()} disabled={signingOut}>
+            Update password
+          </button>
+          <button type="button" onClick={handleLogout} disabled={signingOut}>
             {signingOut ? 'Signing out...' : 'Sign out'}
           </button>
         </Menu>
       </div>
+      <UpdatePasswordDialog dialog={passwordDialog} />
       {errorMessage && <p className="form-error" role="alert">{errorMessage}</p>}
-      <div className="app-header">
-        <div>
-          <h1>{title}</h1>
-          {subtitle && <p className="subtitle">{subtitle}</p>}
-        </div>
-        <div className="app-header-actions">{children}</div>
-      </div>
     </header>
   )
 }
