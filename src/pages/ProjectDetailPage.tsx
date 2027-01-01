@@ -176,9 +176,7 @@ export function ProjectDetailPage({
 
   const hasMemberFilters = memberQuery.trim() !== '' || memberRole !== '' || memberStatus !== ''
 
-  const canManageEnvironments = !permissions.can_manage_members && (members?.some(member =>
-    member.status === 'joined' && member.role === 'project_admin' && member.email.toLowerCase() === user.email.toLowerCase()
-  ) ?? false)
+  const canManageEnvironments = project?.my_role === 'project_admin'
   const visibleTabs: readonly Tab[] = permissions.can_manage_members
     ? ['overview', 'members']
     : projectTabs
@@ -322,9 +320,9 @@ export function ProjectDetailPage({
             className="workspace-panel"
             tabIndex={0}
           >
-            {permissions.can_manage_members && (
+            {(permissions.can_manage_members || canManageEnvironments) && (
               <div className="members-actions">
-                <InviteMemberDialog projectId={project.id} onAssigned={() => setRefreshKey(key => key + 1)} />
+                <InviteMemberDialog projectId={project.id} role={canManageEnvironments ? 'member' : 'project_admin'} onAssigned={() => setRefreshKey(key => key + 1)} />
               </div>
             )}
 

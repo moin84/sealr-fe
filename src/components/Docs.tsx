@@ -38,7 +38,7 @@ export function Docs() {
             <ol>
               <li>Open the workspace <b>Members</b> view beside <b>Projects</b> and choose <b>Invite to Sealr</b>, enter the recipient’s email, and choose <b>Create invitation → Copy link</b>. Share it privately. The link works for one signup and expires after seven days by default.</li>
               <li>Select one or more members and choose <b>Assign projects</b>. Pick the projects, a project role, and any extra permissions, then submit. Members always have View and can be given Update, Add, and Delete.</li>
-              <li>Open each project the person needs and choose <b>Members → Invite member</b>. Super admins can only invite project admins, and project rosters hide permissions for super admins. Super admins cannot be assigned to projects; in the workspace <b>Members</b> list their row stays pinned first, cannot be sorted or selected, and is excluded from <b>Assign projects</b>. Search/filter the list; it is paginated 20 per page.</li>
+              <li>Open each project the person needs and choose <b>Members → Invite member</b>. Project admins can invite regular members using an active or invited workspace email. Super admins use this dialog to appoint project admins. For a new workspace email, ask a super admin to issue the workspace invitation first. Super admins cannot be assigned to projects; in the workspace <b>Members</b> list their row stays pinned first, cannot be sorted or selected, and is excluded from <b>Assign projects</b>. Search/filter the list; it is paginated 20 per page.</li>
             </ol>
           </details>
           <details>
@@ -56,6 +56,13 @@ export function Docs() {
             <p>Open a project’s <b>Secrets</b> tab and choose an environment. Filter by key, sort by key or creation date, and select <b>Reveal value</b> to view one secret.</p>
             <p>Project admins can create or rename environments and use <b>Manage access</b> to grant access to joined members. Members need both project and environment Add permissions to add, edit, or delete secrets.</p>
             <p>Choose <b>History</b> beside a secret or in the environment header. Environment history includes deleted secrets. Each change shows the author, time, and before and after keys. Project admins can choose <b>Reveal values</b> to compare historical values.</p>
+          </details>
+          <details>
+            <summary>Manage secrets from the command line</summary>
+            <p>Run <code>make build-cli</code> in <code>sealr-backend</code> to build <code>bin/sealr</code>. Sign in with a project member account and use your workspace’s HTTPS URL for a hosted deployment.</p>
+            <pre>{'./bin/sealr login --url http://localhost:8080 --email member@example.com\n./bin/sealr device-keygen --out ~/sealr.identity\n./bin/sealr device-enroll --project my-app --identity ~/sealr.identity\n./bin/sealr pull --project my-app --env development --identity ~/sealr.identity --project-fingerprint VERIFIED_PROJECT_FINGERPRINT --out .env'}</pre>
+            <p>New protected environments use managed device access. Give your admin the device ID and fingerprint printed by enrollment. The admin confirms your fingerprint, grants environment access here, and uses <code>approve-device</code> in the trusted CLI. Get the project's fingerprint directly from your admin. The CLI then retrieves the encrypted key package automatically and verifies device signatures.</p>
+            <p>Existing server-encrypted environments require <code>--server-encryption</code> in the CLI. Workspace super admins have no secret access. Both <code>.env</code> and JSON exports contain plaintext. Keep them private and out of version control.</p>
           </details>
           <details>
             <summary>Passwords and sign-out</summary>

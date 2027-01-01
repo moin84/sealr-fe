@@ -27,6 +27,7 @@ export type Project = {
   created_at: string
   updated_at: string
   member_count: number
+  my_role?: ProjectRole
 }
 
 export type ProjectPermissions = {

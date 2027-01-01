@@ -7,6 +7,8 @@ export type Environment = {
   name: string
   created_at: string
   can_add: boolean
+  client_encrypted?: boolean
+  managed_keys?: boolean
 }
 
 export type SecretMetadata = {
@@ -29,8 +31,8 @@ export function getEnvironments(projectId: string) {
   return getJson<Environment[]>(environments(projectId))
 }
 
-export function createEnvironment(projectId: string, name: string) {
-  return postJson<Environment>(environments(projectId), { name })
+export function createEnvironment(projectId: string, name: string, clientEncrypted: boolean) {
+  return postJson<Environment>(environments(projectId), { name, client_encrypted: clientEncrypted, managed_keys: clientEncrypted })
 }
 
 export function renameEnvironment(projectId: string, environmentId: string, name: string) {
@@ -71,6 +73,17 @@ export function revealSecret(projectId: string, environmentId: string, secretId:
   )
 }
 
+export type EnvironmentDevice = {
+  id: string
+  user_id: string
+  fingerprint: string
+  approved: boolean
+}
+
+export function getEnvironmentDevices(projectId: string, environmentId: string) {
+  return getJson<EnvironmentDevice[]>(`${environment(projectId, environmentId)}/devices`)
+}
+
 export function getEnvironmentGrants(projectId: string, environmentId: string) {
   return getJson<EnvironmentGrant[]>(`${environment(projectId, environmentId)}/members`)
 }
@@ -93,6 +106,7 @@ export type SecretHistoryEntry = {
   changed_at: string
   previous_key: string | null
   current_key: string | null
+  device_proof?: { operation: { device_id: string } }
 }
 
 export type SecretHistoryPage = { entries: SecretHistoryEntry[]; next_before?: string }

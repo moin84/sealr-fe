@@ -73,6 +73,7 @@ export function SecretHistoryDialog({ environment, secret, canReveal, onClose }:
               <dl className="secret-history-keys">
                 <div><dt>Before</dt><dd>{entry.previous_key === null ? 'No secret' : <code className="secret-mono">{entry.previous_key}</code>}</dd></div>
                 <div><dt>After</dt><dd>{entry.current_key === null ? 'No secret' : <code className="secret-mono">{entry.current_key}</code>}</dd></div>
+                {entry.device_proof && <div><dt>Signing device</dt><dd><code className="secret-mono">{entry.device_proof.operation.device_id}</code></dd></div>}
               </dl>
               {canReveal && (
                 <button type="button" className="secret-row-action" aria-expanded={revealedId === entry.id}

@@ -60,6 +60,7 @@ export function EnvironmentSecrets({ environment, canManage, members, onRename }
   }, [projectId, environmentId, page, offset, query, apiSort, refresh])
 
   const search = query.trim().toLowerCase()
+  const useWebValues = !environment.client_encrypted
 
   function sortBy(field: SecretSort['field']) {
     setSort(previous => ({
@@ -91,12 +92,13 @@ export function EnvironmentSecrets({ environment, canManage, members, onRename }
               <button type="button" className="button-secondary" aria-haspopup="dialog" onClick={() => setManaging(true)}>Manage access</button>
             </>
           )}
-          {environment.can_add && (
+          {environment.can_add && useWebValues && (
             <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setAdding(true)}>Add secret</button>
           )}
         </div>
       </header>
 
+      {!useWebValues && <p className="secrets-state">Use the Sealr CLI with an approved key to manage secret values.</p>}
       {notice && <p className="secret-save-notice" role="status">{notice}</p>}
       {error && (
         <div className="secrets-state form-error" role="alert">
@@ -113,7 +115,7 @@ export function EnvironmentSecrets({ environment, canManage, members, onRename }
           <h3>{search ? 'No matching keys' : 'No secrets yet'}</h3>
           <p>{search
             ? 'Try a different key filter.'
-            : environment.can_add ? 'Add a key and value to this environment.' : 'Secrets will appear here when a writer adds them.'}</p>
+            : environment.can_add && useWebValues ? 'Add a key and value to this environment.' : 'Secrets will appear here when a writer adds them.'}</p>
           {search && <button type="button" className="link-button" onClick={() => setQuery('')}>Clear filter</button>}
         </div>
       )}
@@ -149,16 +151,18 @@ export function EnvironmentSecrets({ environment, canManage, members, onRename }
                       </time>
                     </td>
                     <td role="cell">
-                      <button type="button" className="secret-reveal-button" aria-haspopup="dialog"
-                        aria-label={`Reveal value for ${secret.key}`} onClick={() => setRevealed(secret)}>
-                        Reveal value
-                      </button>
+                      {useWebValues ? (
+                        <button type="button" className="secret-reveal-button" aria-haspopup="dialog"
+                          aria-label={`Reveal value for ${secret.key}`} onClick={() => setRevealed(secret)}>
+                          Reveal value
+                        </button>
+                      ) : 'Encrypted on device'}
                     </td>
                     <td role="cell">
                       <div className="secret-row-actions">
                         <button type="button" className="secret-row-action" aria-haspopup="dialog"
                           aria-label={`History for ${secret.key}`} onClick={() => setHistory(secret)}>History</button>
-                        {environment.can_add && (
+                        {environment.can_add && useWebValues && (
                           <>
                             <button type="button" className="secret-row-action" aria-haspopup="dialog"
                               aria-label={`Edit ${secret.key}`} onClick={() => setEditing(secret)}>Edit</button>
@@ -179,7 +183,7 @@ export function EnvironmentSecrets({ environment, canManage, members, onRename }
         </>
       )}
 
-      {history && <SecretHistoryDialog environment={environment} canReveal={canManage}
+      {history && <SecretHistoryDialog environment={environment} canReveal={canManage && useWebValues}
         secret={history === 'environment' ? undefined : history} onClose={() => setHistory(null)} />}
       {adding && <AddSecretDialog environment={environment} onClose={() => setAdding(false)}
         onCreated={() => {

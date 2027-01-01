@@ -3,11 +3,13 @@ import { FormDialog } from '../../components/FormDialog'
 import type { ProjectMember } from '../projects/api'
 import { ApiError } from '../../lib/http'
 import {
+  getEnvironmentDevices,
   getEnvironmentGrants,
   revokeEnvironmentGrant,
   setEnvironmentGrant,
   type Environment,
   type EnvironmentGrant,
+  type EnvironmentDevice,
 } from './api'
 
 type Access = 'none' | 'view' | 'add'
@@ -27,6 +29,8 @@ function grantedAccess(grants: EnvironmentGrant[], userId: string): Access {
 export function EnvironmentAccessDialog({ environment, members, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [grants, setGrants] = useState<EnvironmentGrant[] | null>(null)
+  const [devices, setDevices] = useState<EnvironmentDevice[] | null>(null)
+  const [deviceError, setDeviceError] = useState('')
   const [refresh, setRefresh] = useState(0)
   const [loadError, setLoadError] = useState('')
   const [selected, setSelected] = useState('')
@@ -54,6 +58,16 @@ export function EnvironmentAccessDialog({ environment, members, onClose }: Props
     return () => { active = false }
   }, [projectId, environmentId, refresh])
 
+  useEffect(() => {
+    if (!environment.managed_keys) return
+    let active = true
+    getEnvironmentDevices(projectId, environmentId).then(
+      result => { if (active) { setDevices(result); setDeviceError('') } },
+      error => { if (active) setDeviceError(error instanceof ApiError ? error.message : 'Could not load devices.') },
+    )
+    return () => { active = false }
+  }, [environment.managed_keys, projectId, environmentId, refresh])
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy || !changed) return
@@ -71,6 +85,7 @@ export function EnvironmentAccessDialog({ environment, members, onClose }: Props
         ...(access === 'none' ? [] : [{ user_id: selected, add: access === 'add' }]),
       ])
       setDraft(null)
+      setRefresh(key => key + 1)
       setMessage(access === 'none' ? 'Environment access removed.' : 'Environment access saved.')
     } catch (error) {
       setError(error instanceof ApiError ? error.message : 'Could not save access.')
@@ -129,6 +144,25 @@ export function EnvironmentAccessDialog({ environment, members, onClose }: Props
             </label>
           )}
         </>
+      )}
+      {environment.managed_keys && (
+        <details>
+          <summary>Device approvals</summary>
+          <p>Confirm the fingerprint directly with the device owner before approving it in the Sealr CLI.</p>
+          <button type="button" className="link-button" onClick={() => setRefresh(key => key + 1)}>Refresh devices</button>
+          {deviceError ? <p role="alert">{deviceError}</p> : devices === null ? <p role="status">Loading devices…</p>
+            : devices.length === 0 ? <p>No devices enrolled for members with access.</p>
+            : <ul>
+              {devices.map(device => (
+                <li key={device.id}>
+                  <p>{members.find(member => member.user_id === device.user_id)?.email ?? device.user_id}
+                    {' · '}{device.approved ? 'Key available' : 'Awaiting approval'}</p>
+                  <p>Device <code>{device.id}</code></p>
+                  <p>Fingerprint <code style={{ overflowWrap: 'anywhere' }}>{device.fingerprint}</code></p>
+                </li>
+              ))}
+            </ul>}
+        </details>
       )}
       {error && <p className="form-error" role="alert">{error}</p>}
       {message && <p className="secret-copy-status" role="status">{message}</p>}

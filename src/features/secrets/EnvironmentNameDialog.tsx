@@ -22,7 +22,8 @@ export function EnvironmentNameDialog({ projectId, environment, onSaved, onClose
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
-    const name = String(new FormData(event.currentTarget).get('name')).trim().toLowerCase()
+    const form = new FormData(event.currentTarget)
+    const name = String(form.get('name')).trim().toLowerCase()
     if (!/^[a-z0-9][a-z0-9_-]{0,62}$/.test(name)) {
       setError('Start with a letter or digit. Use up to 63 letters, digits, hyphens, or underscores.')
       return
@@ -32,7 +33,7 @@ export function EnvironmentNameDialog({ projectId, environment, onSaved, onClose
     try {
       const result = environment
         ? await renameEnvironment(projectId, environment.id, name)
-        : await createEnvironment(projectId, name)
+        : await createEnvironment(projectId, name, form.has('clientEncrypted'))
       onSaved(result)
       dialog.current?.close()
     } catch (error) {
@@ -51,6 +52,12 @@ export function EnvironmentNameDialog({ projectId, environment, onSaved, onClose
         <input name="name" defaultValue={environment?.name} placeholder="e.g. staging" required
           maxLength={63} autoComplete="off" spellCheck={false} disabled={busy} />
       </label>
+      {!environment && (
+        <label>
+          <input type="checkbox" name="clientEncrypted" defaultChecked disabled={busy} />
+          {' '}Client-side encryption. Use the CLI for secret values.
+        </label>
+      )}
       {error && <p className="form-error" role="alert">{error}</p>}
     </FormDialog>
   )
